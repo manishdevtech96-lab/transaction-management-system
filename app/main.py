@@ -28,3 +28,10 @@ app.include_router(transactions_router)
 @app.get("/health")
 async def health_check():
     return {"status": "ok"}
+
+
+@app.post("/transactions/{transaction_id}/post-async")
+async def post_transaction_async(transaction_id: str):
+    from app.workers.tasks import post_transaction_task
+    task = post_transaction_task.delay(transaction_id, settings.DATABASE_URL)
+    return {"task_id": task.id, "status": "queued"}
